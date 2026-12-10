@@ -34,7 +34,7 @@ p{margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 
 /* nav */
-nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,8,10,.72);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:20;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(7,8,10,.72);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:32px;height:68px;padding:0 max(5vw,16px);max-width:none}
 .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:.01em}
 .logo svg{width:26px;height:26px}
@@ -53,7 +53,10 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .hero h1 b{font-weight:500}
 .hero .side{display:grid;gap:24px;padding-bottom:8px;text-shadow:0 1px 18px #07080a}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
-@media(max-width:860px){.hero{min-height:auto;padding-top:46vh}.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero{min-height:auto;padding-top:clamp(240px,min(86vw,52vh),440px)}.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero h1{transform:none}}
+@media(min-width:861px) and (max-height:700px){.hero{min-height:auto;padding-top:300px}}
+.hero .side.rv{transform:none}
+@media(max-width:380px){.hero h1{font-size:40px}.btn{padding:0 18px}}
 
 /* rail */
 .rail-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:32px;flex-wrap:wrap}
@@ -333,7 +336,10 @@ document.getElementById('chips').innerHTML=["AWS","Microsoft Azure","Google Clou
 
 const nav=document.getElementById('nav'),bg=document.getElementById('burger');
 bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o)};
-document.getElementById('links').addEventListener('click',()=>{nav.classList.remove('open');bg.setAttribute('aria-expanded','false')});
+const closeNav=()=>{nav.classList.remove('open');bg.setAttribute('aria-expanded','false')};
+document.getElementById('links').addEventListener('click',closeNav);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+addEventListener('resize',()=>{if(innerWidth>860)closeNav()});
 
 document.getElementById('sub').addEventListener('submit',e=>{e.preventDefault();document.getElementById('subMsg').textContent='Thanks — this demo form does not send anywhere yet.';e.target.reset()});
 
@@ -341,7 +347,7 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targ
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 /* lattice */
-const cv=document.getElementById('lattice'),cx=cv.getContext('2d');
+const cv=document.getElementById('lattice'),cx=cv.getContext('2d'),h1=document.querySelector('.hero h1'),side=document.querySelector('.hero .side');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,dpr=1,pts=[],t=0;
 const N=420;
@@ -351,7 +357,9 @@ const ro=new ResizeObserver(()=>{size();draw()});ro.observe(cv);
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 function draw(){
  cx.clearRect(0,0,W,H);
- const R=Math.min(W,H)*(W<860?.42:W<1200?.36:.42),ox=W<860?W*.5:W*.7,oy=W<860?H*.3:H*.36;
+ let R,ox,oy;
+ if(W<860){const top=h1.getBoundingClientRect().top-cv.getBoundingClientRect().top-16;R=Math.max(60,Math.min(W*.4,top*.42));ox=W/2;oy=top/2+8}
+ else{const c=cv.getBoundingClientRect(),s=side.getBoundingClientRect(),top=s.top-c.top-12;R=Math.max(80,Math.min(s.width*.6,top*.44));ox=s.left-c.left+s.width/2;oy=top/2+6}
  const ay=t*.0016+mx*.6,ax=.35+my*.3,ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
  const P=pts.map(([x,y,z])=>{const x1=x*ca+z*sa,z1=-x*sa+z*ca,y1=y*cb-z1*sb,z2=y*sb+z1*cb;const w=1/(1.9-z2*.6)*1.3;return[ox+x1*R*w,oy+y1*R*w,z2]});
  cx.lineWidth=.6;
